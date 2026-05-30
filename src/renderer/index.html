@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gene Sequencing Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🧬 GeneViz</h1>
+                <p class="subtitle">基因测序可视化</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">📊</span>概览
+                </a>
+                <a href="#" class="nav-item" data-view="import">
+                    <span class="nav-icon">📥</span>导入数据
+                </a>
+                <a href="#" class="nav-item" data-view="samples">
+                    <span class="nav-icon">🧪</span>样本管理
+                </a>
+                <a href="#" class="nav-item" data-view="variants">
+                    <span class="nav-icon">🔬</span>变异图谱
+                </a>
+                <a href="#" class="nav-item" data-view="tools">
+                    <span class="nav-icon">🛠️</span>工具
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <span>v1.0.0</span>
+            </div>
+        </aside>
+
+        <main class="content">
+            <section id="view-dashboard" class="view active">
+                <div class="view-header">
+                    <h2>数据概览</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-samples">0</div>
+                        <div class="stat-label">样本总数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-variants">0</div>
+                        <div class="stat-label">变异位点</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-labels">0</div>
+                        <div class="stat-label">标签数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-sequences">0</div>
+                        <div class="stat-label">序列数</div>
+                    </div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <h3>GC 含量分布</h3>
+                        <div id="chart-gc-distribution" class="chart-container"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>碱基组成总览</h3>
+                        <div id="chart-base-overview" class="chart-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-import" class="view">
+                <div class="view-header">
+                    <h2>导入数据</h2>
+                </div>
+                <div class="import-panel">
+                    <div class="import-dropzone" id="dropzone">
+                        <div class="dropzone-content">
+                            <div class="dropzone-icon">📁</div>
+                            <p>点击或拖拽 FASTA 文件到此处</p>
+                            <p class="dropzone-hint">支持 .fasta .fa .fna .fas 格式</p>
+                        </div>
+                        <input type="file" id="file-input" multiple accept=".fasta,.fa,.fna,.fas" hidden>
+                    </div>
+                    <div class="import-options">
+                        <div class="form-group">
+                            <label>物种名称</label>
+                            <input type="text" id="import-species" placeholder="例: Homo sapiens">
+                        </div>
+                        <div class="form-group">
+                            <label>描述信息</label>
+                            <textarea id="import-description" rows="3" placeholder="可选的样本描述"></textarea>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="btn-import">导入文件</button>
+                            <button class="btn btn-danger" id="btn-cancel-import" hidden>取消导入</button>
+                        </div>
+                    </div>
+                    <div class="import-progress" id="import-progress" hidden>
+                        <div class="progress-info">
+                            <span id="progress-file-name">正在导入...</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-details">
+                            <span id="progress-records">0 条记录已处理</span>
+                            <span id="progress-file-index">文件 0 / 0</span>
+                        </div>
+                        <div class="progress-memory" id="progress-memory">
+                            内存使用: <span id="memory-used">0</span> MB
+                        </div>
+                    </div>
+                    <div class="import-results" id="import-results" hidden>
+                        <h3>导入结果</h3>
+                        <div id="import-results-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-samples" class="view">
+                <div class="view-header">
+                    <h2>样本管理</h2>
+                    <div class="view-actions">
+                        <input type="text" id="sample-search" placeholder="搜索样本..." class="search-input">
+                    </div>
+                </div>
+                <div class="sample-list" id="sample-list">
+                    <p class="empty-state">暂无样本数据，请先导入 FASTA 文件</p>
+                </div>
+                <div class="sample-detail" id="sample-detail" hidden>
+                    <div class="detail-header">
+                        <h3 id="detail-name"></h3>
+                        <button class="btn btn-danger" id="btn-delete-sample">删除样本</button>
+                    </div>
+                    <div class="detail-meta" id="detail-meta"></div>
+                    <div class="detail-labels" id="detail-labels"></div>
+                    <div class="chart-row">
+                        <div class="chart-card">
+                            <h3>碱基组成</h3>
+                            <div id="chart-sample-base" class="chart-container"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>密码子使用频率</h3>
+                            <div id="chart-sample-codon" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-variants" class="view">
+                <div class="view-header">
+                    <h2>变异图谱</h2>
+                    <div class="view-actions">
+                        <select id="variant-sample-select" class="select-input">
+                            <option value="">选择样本</option>
+                        </select>
+                        <button class="btn btn-sm" id="btn-toggle-gl" title="切换 WebGL 渲染">
+                            WebGL: 自动
+                        </button>
+                    </div>
+                </div>
+                <div class="variant-overview" id="variant-overview">
+                    <p class="empty-state">请选择一个样本以查看变异图谱</p>
+                </div>
+                <div class="variant-gl-container" id="variant-gl-container" hidden>
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3>染色体概览导航</h3>
+                            <span class="chart-hint">点击快速定位，滚轮缩放</span>
+                        </div>
+                        <div id="chart-variant-overview" class="chart-container chart-small"></div>
+                    </div>
+                    <div class="chart-card full-width">
+                        <div class="chart-header">
+                            <h3>变异位点分布</h3>
+                            <span class="chart-stats" id="variant-stats-badge"></span>
+                        </div>
+                        <div id="chart-variant-gl" class="chart-container chart-large"></div>
+                    </div>
+                </div>
+                <div class="chart-row" id="variant-charts" hidden>
+                    <div class="chart-card full-width">
+                        <h3>变异位点分布</h3>
+                        <div id="chart-variant-distribution" class="chart-container"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>变异类型统计</h3>
+                        <div id="chart-variant-type" class="chart-container"></div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>碱基替换热力图</h3>
+                        <div id="chart-substitution-heatmap" class="chart-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-tools" class="view">
+                <div class="view-header">
+                    <h2>序列工具</h2>
+                </div>
+                <div class="tools-grid">
+                    <div class="tool-card">
+                        <h3>反向互补链</h3>
+                        <p>生成序列的反向互补链</p>
+                        <div class="form-group">
+                            <textarea id="tool-rc-input" rows="4" placeholder="输入DNA序列，如: ATCGATCG"></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="btn-rc">生成反向互补</button>
+                        <div class="tool-result" id="rc-result" hidden></div>
+                    </div>
+                    <div class="tool-card">
+                        <h3>序列比对</h3>
+                        <p>对比两条序列的变异位点</p>
+                        <div class="form-group">
+                            <label>参考序列</label>
+                            <textarea id="tool-cmp-ref" rows="3" placeholder="参考序列"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>比对序列</label>
+                            <textarea id="tool-cmp-alt" rows="3" placeholder="比对序列"></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="btn-cmp">开始比对</button>
+                        <div class="tool-result" id="cmp-result" hidden></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/variant-gl.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

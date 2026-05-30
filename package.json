@@ -1,0 +1,60 @@
+{
+  "name": "gene-sequencing-visualizer",
+  "version": "1.0.0",
+  "description": "生物基因测序数据可视化工具",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron --js-flags=\"--max-old-space-size=16384 --max-semi-space-size=1024\" .",
+    "start:debug": "electron --js-flags=\"--max-old-space-size=8192\" --enable-logging .",
+    "rebuild": "electron-rebuild",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "build:all": "electron-builder --win --mac --linux"
+  },
+  "build": {
+    "appId": "com.bioviz.gene-sequencing-visualizer",
+    "productName": "Gene Sequencing Visualizer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "build/Release/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "native/build/Release",
+        "to": "native"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": ["dmg"],
+      "icon": "assets/icon.icns"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "echarts": "^5.5.1",
+    "echarts-gl": "^2.0.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "electron-rebuild": "^3.2.9",
+    "node-addon-api": "^8.2.1"
+  }
+}
